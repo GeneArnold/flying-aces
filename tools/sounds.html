@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<!-- Compare the gun sounds on a phone. Not part of the released game (amplify.yml leaves tools/ out). -->
+<html lang="en">
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Flying Aces: gun sounds</title>
+<style>
+  body { margin: 0 auto; max-width: 480px; padding: 20px; background: #0f2c4a; color: #fff; font: 18px "Trebuchet MS", system-ui, sans-serif; }
+  h1 { font-size: 24px; color: #ffe066; margin: 0 0 6px; }
+  button { display: block; width: 100%; margin: 14px 0; padding: 16px; border: 4px solid #14202b; border-radius: 18px; background: #2a9d3a; color: #fff; font: bold 22px inherit; font-family: inherit; text-align: left; }
+  button small { display: block; font-size: 15px; font-weight: normal; margin-top: 4px; }
+  button.on { background: #e07a1f; }
+  label { display: block; padding: 10px 0; }
+  input { width: 22px; height: 22px; vertical-align: middle; }
+</style>
+<h1>Which gun sounds best?</h1>
+Tap one to fire for three seconds. Turn your sound up.
+<label><input type="checkbox" id="music" checked> with the music and hits, like in the game</label>
+<div id="list"></div>
+<script type="module">
+  import * as audio from "../js/audio.js";
+  const GUNS = [
+    ["1. Machine gun", "Quick, punchy bangs (Gene’s pick)", 0.14, () => audio.GUNS.machine(1)],
+    ["2. Old arcade", "A falling laser-like pew, very 1980s", 0.14, () => audio.GUNS.arcade(1)],
+    ["3. Heavy gun", "Deep thumps (Gene’s pick)", 0.14, () => audio.GUNS.heavy(1)],
+    ["4. Double barrel", "Two quick bangs each time", 0.14, () => audio.GUNS.double(1)],
+    ["5. Quiet", "No gun sound, only the hits", 0.14, () => {}],
+  ];
+  let stop = () => {};
+  for (const [name, about, gap, fire] of GUNS) {
+    const b = document.createElement("button");
+    b.innerHTML = `${name}<small>${about}</small>`;
+    document.getElementById("list").append(b);
+    b.onclick = () => {
+      stop();
+      audio.unlock();
+      b.className = "on";
+      const music = document.getElementById("music").checked;
+      let step = 0;
+      const timers = [setInterval(() => { fire(); if (music && Math.random() < 0.5) audio.play("hit"); }, gap * 1000)];
+      if (music) timers.push(setInterval(() => audio.beat(step++, "march"), audio.STEP.march * 1000), setInterval(() => audio.play("bang"), 1300));
+      const end = setTimeout(() => stop(), 3200);
+      stop = () => { timers.forEach(clearInterval); clearTimeout(end); b.className = ""; stop = () => {}; };
+    };
+  }
+</script>
+</html>

@@ -1,0 +1,36 @@
+/* The arcade lettering for big words and numbers (free licence: vendor/PressStart2P-LICENSE.txt). */
+@font-face {
+  font-family: "Press Start 2P";
+  src: url("vendor/PressStart2P.ttf");
+}
+
+/* The game fills the screen; the page itself never scrolls, zooms or selects text. */
+html,
+body {
+  margin: 0;
+  height: 100%;
+  background: #0f2c4a;
+  overflow: hidden;
+  overscroll-behavior: none;
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-tap-highlight-color: transparent;
+}
+
+#app {
+  position: fixed;
+  inset: 0;
+  padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);
+}
+
+/* Faint lines across the screen and darker corners, like the glass of an old arcade machine. */
+#app::after {
+  content: "";
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  background:
+    repeating-linear-gradient(rgba(0, 0, 0, 0.13) 0 1px, transparent 1px 3px),
+    radial-gradient(ellipse at center, transparent 62%, rgba(0, 0, 0, 0.3));
+}
